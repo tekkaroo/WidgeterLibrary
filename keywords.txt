@@ -1,0 +1,10 @@
+Widgeter	KEYWORD1
+widgeter	KEYWORD2
+onWidget	KEYWORD2
+publish	KEYWORD2
+setStatusLed	KEYWORD2
+setResetButton	KEYWORD2
+setLocalControl	KEYWORD2
+onEvent	KEYWORD2
+WIDGETER_SLOTS	LITERAL1
+WidgeterEvent	KEYWORD1
