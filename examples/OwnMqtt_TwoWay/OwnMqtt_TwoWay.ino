@@ -24,8 +24,9 @@ const char* WIDGET_ID   = "your-widget-id";    // the button widget shared by th
 
 const char* BROKER_HOST = "vps.widgeter.io";
 const int   BROKER_PORT = 8883;
-const int   RELAY_PIN   = 26;
-const int   BUTTON_PIN  = 0;  // BOOT button on most boards; press to toggle
+const int   RELAY_PIN   = 26;     // ESP32 dev boards. ESP32-C3 mini boards: GPIO8 is the blue LED
+const bool  RELAY_ACTIVE_LOW = false;  // true if the output switches ON when the pin is LOW (the C3 mini's LED does)
+const int   BUTTON_PIN  = 0;      // BOOT button; press to toggle. ESP32-C3 boards: the BOOT button is GPIO9
 
 WiFiClientSecure net;
 PubSubClient mqtt(net);
@@ -41,7 +42,7 @@ bool isOn(const char* v) {
 
 void applyLamp(bool on) {
   lampOn = on;
-  digitalWrite(RELAY_PIN, on ? HIGH : LOW);
+  digitalWrite(RELAY_PIN, (on != RELAY_ACTIVE_LOW) ? HIGH : LOW);
 }
 
 // Called whenever Widgeter sends a value for the widget: from the app, a reaction, or an echo of our own update.
@@ -82,6 +83,7 @@ void keepConnected() {
 void setup() {
   Serial.begin(115200);
   pinMode(RELAY_PIN, OUTPUT);
+  applyLamp(false);  // start off
   pinMode(BUTTON_PIN, INPUT_PULLUP);
 
   WiFi.mode(WIFI_STA);

@@ -24,7 +24,8 @@ const char* WIDGET_ID   = "your-widget-id";    // the button widget the app uses
 
 const char* BROKER_HOST = "vps.widgeter.io";
 const int   BROKER_PORT = 8883;
-const int   RELAY_PIN   = 26;
+const int   RELAY_PIN   = 26;     // ESP32 dev boards. ESP32-C3 mini boards: GPIO8 is the blue LED
+const bool  RELAY_ACTIVE_LOW = false;  // true if the output switches ON when the pin is LOW (the C3 mini's LED does)
 
 WiFiClientSecure net;
 PubSubClient mqtt(net);
@@ -37,6 +38,8 @@ bool isOn(const char* v) {
   return !strcasecmp(v, "1") || !strcasecmp(v, "on") || !strcasecmp(v, "true") || !strcasecmp(v, "yes") || !strcasecmp(v, "high");
 }
 
+void writeRelay() { digitalWrite(RELAY_PIN, (relayOn != RELAY_ACTIVE_LOW) ? HIGH : LOW); }
+
 // Called whenever Widgeter sends a value for the widget (from the app, or a reaction).
 void onMessage(char* topic, uint8_t* payload, unsigned int length) {
   char value[32];
@@ -45,7 +48,7 @@ void onMessage(char* topic, uint8_t* payload, unsigned int length) {
   value[n] = 0;
   Serial.printf("Widget value: %s\n", value);
   relayOn = isOn(value);
-  digitalWrite(RELAY_PIN, relayOn ? HIGH : LOW);
+  writeRelay();
 }
 
 // Connects when needed, trying again every 5 seconds without blocking loop().
@@ -68,6 +71,7 @@ void keepConnected() {
 void setup() {
   Serial.begin(115200);
   pinMode(RELAY_PIN, OUTPUT);
+  writeRelay();  // start off
 
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
